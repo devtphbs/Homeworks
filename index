@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homeworks App Mockup</title>
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 0; padding: 0;
+    background: #f5f5f7;
+}
+header {
+    background: #007aff; color: white;
+    padding: 1rem; text-align: center; font-size: 1.5rem;
+    font-weight: 600;
+}
+.container { padding: 1rem; }
+.tabs { display: flex; background: #e0e0e0; }
+.tab { flex: 1; text-align: center; padding: 0.8rem; cursor: pointer; font-weight: 600; }
+.tab.active { background: white; color: #007aff; border-bottom: 3px solid #007aff; }
+.tab-content { display: none; padding: 1rem 0; }
+.tab-content.active { display: block; }
+
+/* Homework List */
+.homework-list { list-style: none; padding: 0; margin: 0; }
+.homework-item {
+    background: white; padding: 1rem; margin-bottom: 1rem;
+    border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+}
+.homework-item:hover { transform: scale(1.02); }
+.homework-details { max-width: 70%; }
+.homework-title { font-weight: 600; font-size: 1.1rem; }
+.homework-subject { font-size: 0.9rem; color: gray; }
+.homework-due { font-size: 0.9rem; color: #ff3b30; font-weight: 500; }
+
+/* Homework Detail / Test Mode */
+.homework-detail {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #f5f5f7; padding: 1rem; overflow-y: auto; display: none;
+    flex-direction: column;
+}
+.close-btn { align-self: flex-end; margin-bottom: 1rem; font-size: 1.2rem; }
+.memory-tip { background: #fff3cd; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; color: #856404; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+/* Test Mode */
+.test-mode { background: white; padding: 1rem; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+.question { margin-bottom: 1rem; }
+.answer-input { padding: 0.5rem; border-radius: 8px; border: 1px solid #ccc; width: 100%; margin-bottom: 0.5rem; }
+.feedback { font-weight: 600; margin-bottom: 1rem; }
+
+/* Homework photos */
+.hw-photo { width: 100%; margin-bottom: 1rem; border-radius: 12px; object-fit: cover; }
+
+/* Live Activity / Dynamic Island */
+.live-activity {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    background: #ffcc00; padding: 0.8rem 1.2rem; border-radius: 20px;
+    font-weight: 600; display: flex; justify-content: space-between; width: 300px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
+.timer { font-family: monospace; }
+</style>
+</head>
+<body>
+
+<header>Homeworks</header>
+
+<!-- Tabs -->
+<div class="tabs">
+    <div class="tab active" onclick="switchTab('home')">Home</div>
+    <div class="tab" onclick="switchTab('calendar')">Calendar</div>
+    <div class="tab" onclick="switchTab('test')">Test Mode</div>
+</div>
+
+<div class="container">
+
+    <!-- Home Tab -->
+    <div id="home" class="tab-content active">
+        <ul class="homework-list">
+            <li class="homework-item" onclick="openHomework('Photosynthesis Worksheet','Biology','Feb 6','Remember: Plants use CO₂ + sunlight → sugar + O₂',['What is produced by plants?', 'What gas do plants take in?'], ['Sugar & Oxygen', 'CO2'])">
+                <div class="homework-details">
+                    <div class="homework-title">Photosynthesis Worksheet</div>
+                    <div class="homework-subject">Biology</div>
+                </div>
+                <div class="homework-due">Due: Feb 6</div>
+            </li>
+            <li class="homework-item" onclick="openHomework('Algebra Problems','Math','Feb 7','Remember: Review the quadratic formula',['Solve x² + 5x + 6 = 0'], ['x=-2, -3'])">
+                <div class="homework-details">
+                    <div class="homework-title">Algebra Problems</div>
+                    <div class="homework-subject">Math</div>
+                </div>
+                <div class="homework-due">Due: Feb 7</div>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Calendar Tab -->
+    <div id="calendar" class="tab-content">
+        <h3>Calendar view (mockup)</h3>
+        <p>Feb 6: Biology HW</p>
+        <p>Feb 7: Math HW</p>
+    </div>
+
+    <!-- Test Tab (can show aggregated test view if needed) -->
+    <div id="test" class="tab-content">
+        <h3>Select homework from Home to start Test Mode</h3>
+    </div>
+
+</div>
+
+<!-- Homework Detail / Test Mode -->
+<div class="homework-detail" id="homeworkDetail">
+    <button class="close-btn button" onclick="closeHomework()">Close</button>
+    <h2 id="hwTitle"></h2>
+    <p><strong>Subject:</strong> <span id="hwSubject"></span></p>
+    <p><strong>Due Date:</strong> <span id="hwDue"></span></p>
+    <img src="" id="hwPhoto" class="hw-photo" style="display:none;">
+    <div class="memory-tip" id="hwTip"></div>
+
+    <div class="test-mode" id="testModeContainer">
+        <h3>Test Mode</h3>
+        <div id="questionsContainer"></div>
+    </div>
+</div>
+
+<!-- Live Activity / Dynamic Island -->
+<div class="live-activity">
+    <div id="liveHW">Biology HW Due Tomorrow</div>
+    <div class="timer" id="liveTimer">24:00:00</div>
+</div>
+
+<script>
+// Tab switching
+function switchTab(tabId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelector(`.tab[onclick="switchTab('${tabId}')"]`).classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+}
+
+// Open homework
+function openHomework(title, subject, due, tip, questions, answers) {
+    document.getElementById('homeworkDetail').style.display = 'flex';
+    document.getElementById('hwTitle').textContent = title;
+    document.getElementById('hwSubject').textContent = subject;
+    document.getElementById('hwDue').textContent = due;
+    document.getElementById('hwTip').textContent = tip;
+    document.getElementById('liveHW').textContent = title + " Due Tomorrow";
+
+    // Populate questions
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = '';
+    questions.forEach((q, i) => {
+        container.innerHTML += `
+            <div class="question">${i+1}. ${q}</div>
+            <input type="text" class="answer-input" id="answer${i}" placeholder="Type your answer...">
+            <div class="feedback" id="feedback${i}"></div>
+            <button class="button" onclick="checkAnswer(${i}, '${answers[i]}')">Check Answer</button>
+            <hr>
+        `;
+    });
+}
+
+function closeHomework() {
+    document.getElementById('homeworkDetail').style.display = 'none';
+}
+
+// Check answers
+function checkAnswer(index, correct) {
+    const input = document.getElementById('answer' + index).value.toLowerCase();
+    const feedback = document.getElementById('feedback' + index);
+    if(input.includes(correct.toLowerCase().split(',')[0])) {
+        feedback.textContent = "Correct!";
+        feedback.style.color = "green";
+    } else {
+        feedback.textContent = "Incorrect. Hint: " + correct;
+        feedback.style.color = "red";
+    }
+}
+
+// Live Activity countdown
+const endTime = new Date();
+endTime.setDate(endTime.getDate() + 1);
+endTime.setHours(0,0,0,0);
+
+function updateTimer() {
+    const now = new Date();
+    const diff = endTime - now;
+    if(diff <= 0) { document.getElementById('liveTimer').textContent = "00:00:00"; return; }
+    const hours = String(Math.floor(diff / (1000*60*60))).padStart(2,'0');
+    const minutes = String(Math.floor((diff % (1000*60*60)) / (1000*60))).padStart(2,'0');
+    const seconds = String(Math.floor((diff % (1000*60)) / 1000)).padStart(2,'0');
+    document.getElementById('liveTimer').textContent = `${hours}:${minutes}:${seconds}`;
+}
+
+setInterval(updateTimer, 1000);
+updateTimer();
+</script>
+
+</body>
+</html>
